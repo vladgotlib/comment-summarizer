@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+
+    :root {
+      --bg: #1a1714;
+      --bg-card: rgba(255,255,255,0.025);
+      --border: rgba(255,255,255,0.06);
+      --text: #d4c8b8;
+      --text-dim: #8a7e70;
+      --text-bright: #f0e6d3;
+      --accent: #e07a4a;
+      --accent-dark: #c4623a;
+      --accent-glow: rgba(224,122,74,0.15);
+      --gold: #e8c9a0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    ::selection { background: rgba(224,122,74,0.3); }
+
+    body {
+      width: 640px;
+      min-height: 200px;
+      max-height: 700px;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    body::-webkit-scrollbar { width: 6px; }
+    body::-webkit-scrollbar-track { background: transparent; }
+    body::-webkit-scrollbar-thumb { background: rgba(224,122,74,0.2); border-radius: 3px; }
+    body::-webkit-scrollbar-thumb:hover { background: rgba(224,122,74,0.4); }
+
+    .glow-bg {
+      position: fixed; top: 0; left: 0; right: 0; height: 200px;
+      background: radial-gradient(ellipse at 50% 0%, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; padding: 10px 20px 12px; }
+
+    /* ── Header ── */
+    .header { text-align: center; margin-bottom: 8px; position: relative; }
+    .settings-btn {
+      position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-dim); cursor: pointer;
+      font-size: 16px; padding: 4px 2px; transition: color 0.2s; line-height: 1;
+    }
+    .settings-btn:hover { color: var(--text); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; margin-bottom: 8px;
+      background: rgba(224,122,74,0.08); border: 1px solid rgba(224,122,74,0.15);
+      border-radius: 20px; font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .badge-dot {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    /* ── Views ── */
+    .view { display: none; animation: fadeInUp 0.35s ease-out; }
+    .view.active { display: block; }
+
+    /* ── Setup view ── */
+    .input-group { margin-bottom: 14px; }
+    .input-label {
+      display: block; margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim);
+    }
+    .input-wrap { position: relative; }
+    .input-field {
+      width: 100%; padding: 11px 50px 11px 14px;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--text); font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      outline: none; transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: rgba(224,122,74,0.4); }
+    .input-field::placeholder { color: rgba(196,182,154,0.35); }
+    .input-field.serif { font-family: 'Source Serif 4', Georgia, serif; font-size: 13.5px; }
+    .toggle-vis {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--text-dim); cursor: pointer;
+      font-size: 11px; font-family: 'JetBrains Mono', monospace; padding: 4px;
+    }
+    .toggle-vis:hover { color: var(--text); }
+    .key-saved {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; background: rgba(80,180,80,0.08);
+      border: 1px solid rgba(80,180,80,0.15); border-radius: 8px;
+      font-size: 12px; color: #8aba8a; margin-bottom: 14px;
+    }
+    .key-saved button {
+      background: none; border: none; color: #8aba8a; cursor: pointer;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; text-decoration: underline;
+      opacity: 0.7;
+    }
+    .key-saved button:hover { opacity: 1; }
+
+    .not-supported {
+      text-align: center; padding: 16px; color: var(--text-dim); font-size: 13px;
+    }
+    .not-supported .icon { font-size: 28px; margin-bottom: 8px; }
+
+    .btn-primary {
+      width: 100%; padding: 13px 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: var(--bg); border: none; border-radius: 10px;
+      font-size: 14px; font-weight: 600; font-family: 'Source Serif 4', Georgia, serif;
+      cursor: pointer; transition: all 0.25s; letter-spacing: 0.02em;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(224,122,74,0.3); }
+    .btn-primary:disabled { background: rgba(255,255,255,0.04); color: #5a5248; cursor: not-allowed; transform: none; box-shadow: none; }
+    #btn-save-key { margin-top: 10px; }
+
+    /* ── Loading view ── */
+    .loader-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 40px 20px; }
+    .spinner { position: relative; width: 48px; height: 48px; }
+    .spinner-outer {
+      position: absolute; inset: 0; border: 2px solid rgba(224,122,74,0.12);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    .spinner-inner {
+      position: absolute; inset: 6px; border: 2px solid rgba(224,122,74,0.08);
+      border-bottom-color: var(--gold); border-radius: 50%;
+      animation: spin 1.5s linear infinite reverse;
+    }
+    .spinner-dot {
+      position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
+      margin: -3px 0 0 -3px; background: var(--accent); border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    .loader-text { color: var(--gold); font-style: italic; font-size: 13px; text-align: center; }
+
+    .thread-info-card {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 0; font-size: 12px; color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+    }
+    .thread-info-card .sub {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: var(--accent); letter-spacing: 0.04em; flex-shrink: 0;
+    }
+    .thread-info-card .title {
+      color: var(--gold); white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; font-size: 12px;
+    }
+    .thread-info-card .stats {
+      flex-shrink: 0; font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; color: var(--text-dim); opacity: 0.7;
+    }
+
+    .summary-body { font-size: 14px; line-height: 1.8; color: var(--text); padding: 0; }
+    .summary-body h2 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 18px; color: var(--text-bright); font-weight: 400;
+      margin: 24px 0 8px; padding-bottom: 6px;
+      border-bottom: 1px solid rgba(240,230,211,0.08); letter-spacing: -0.01em;
+    }
+    .summary-body h3 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 15px; color: var(--gold); font-weight: 400;
+      margin: 18px 0 6px;
+    }
+    .summary-body p { margin: 8px 0; }
+    .summary-body strong { color: var(--text-bright); font-weight: 600; }
+    .summary-body em { color: var(--gold); }
+    .summary-body ul, .summary-body ol { margin: 8px 0 8px 18px; }
+    .summary-body li { margin: 4px 0; }
+    .summary-body blockquote {
+      border-left: 3px solid var(--accent); padding-left: 14px;
+      margin: 12px 0; color: var(--gold); font-style: italic;
+    }
+    .summary-body code {
+      background: rgba(255,255,255,0.05); padding: 2px 5px;
+      border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    }
+    .summary-body hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+    /* ── Error ── */
+    .error-box {
+      padding: 12px 16px; margin-bottom: 16px;
+      background: rgba(200,60,60,0.08); border: 1px solid rgba(200,60,60,0.2);
+      border-radius: 10px; color: #e8a0a0; font-size: 12.5px;
+    }
+    .error-box strong { color: #f0b0b0; }
+
+    /* ── Animations ── */
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+  </style>
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="badge"><span class="badge-dot"></span>Comment Summarizer</div>
+      <button id="btn-settings" class="settings-btn" title="Settings">&#9881;</button>
+    </div>
+
+    <!-- ═══ SETUP VIEW ═══ -->
+    <div id="view-setup" class="view active">
+      <!-- API Key (if not saved) -->
+      <div id="key-input-area" class="input-group">
+        <label class="input-label" for="apiKey">Claude API Key</label>
+        <div class="input-wrap">
+          <input id="apiKey" type="password" class="input-field" placeholder="sk-ant-..." />
+          <button id="toggleKey" class="toggle-vis">Show</button>
+        </div>
+        <button id="btn-save-key" class="btn-primary" disabled>Save Key</button>
+      </div>
+
+      <!-- API Key (if saved) -->
+      <div id="key-saved-area" class="key-saved" style="display:none">
+        <span>✓ API key saved</span>
+        <button id="changeKey">Change</button>
+      </div>
+
+      <!-- Google API Key (for YouTube) -->
+      <div id="google-key-section" style="display:none">
+        <div id="google-key-input-area" class="input-group">
+          <label class="input-label" for="googleApiKey">Google API Key (for YouTube)</label>
+          <div class="input-wrap">
+            <input id="googleApiKey" type="password" class="input-field" placeholder="AIza..." />
+            <button id="toggleGoogleKey" class="toggle-vis">Show</button>
+          </div>
+          <button id="btn-save-google-key" class="btn-primary" disabled>Save Key</button>
+        </div>
+        <div id="google-key-saved-area" class="key-saved" style="display:none">
+          <span>✓ Google API key saved</span>
+          <button id="changeGoogleKey">Change</button>
+        </div>
+      </div>
+
+      <!-- Not on a supported site -->
+      <div id="not-supported" class="not-supported" style="display:none">
+        <div class="icon">📄</div>
+        <p>This extension works on Reddit threads and YouTube videos. Open a Reddit post or YouTube video, then click this icon to summarize the comments.</p>
+      </div>
+    </div>
+
+    <!-- ═══ LOADING VIEW ═══ -->
+    <div id="view-loading" class="view">
+      <div class="loader-wrap">
+        <div class="spinner">
+          <div class="spinner-outer"></div>
+          <div class="spinner-inner"></div>
+          <div class="spinner-dot"></div>
+        </div>
+        <div id="progress-text" class="loader-text">Fetching thread...</div>
+        <div id="loading-thread-info"></div>
+      </div>
+    </div>
+
+    <!-- ═══ RESULT VIEW ═══ -->
+    <div id="view-result" class="view">
+      <div id="result-thread-info" style="margin-bottom:4px"></div>
+      <div id="summary-content" class="summary-body"></div>
+    </div>
+
+    <!-- ═══ ERROR VIEW ═══ -->
+    <div id="view-error" class="view">
+      <div class="error-box">
+        <strong>Error: </strong><span id="error-text"></span>
+      </div>
+      <button id="btn-retry" class="btn-primary">Try Again</button>
+    </div>
+
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

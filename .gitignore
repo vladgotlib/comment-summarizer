@@ -1,0 +1,20 @@
+# Build artifacts
+*.zip
+
+# API keys / secrets
+.env
+
+# OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor dirs
+.vscode/
+.idea/
+
+# Claude Code
+.claude/
+
+# Dependencies (safety net)
+node_modules/
